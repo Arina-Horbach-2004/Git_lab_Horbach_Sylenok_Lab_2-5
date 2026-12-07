@@ -48,6 +48,7 @@ namespace BankAccountManager.Tests
 
         // ---------- Constructor Injection ----------
 
+        // Тестові дані: notification = null, history = коректний об’єкт Mock<ITransactionHistory>. Очікується ArgumentNullException.
         [TestMethod]
         public void Constructor_NullNotification_ThrowsArgumentNullException()
         {
@@ -55,6 +56,7 @@ namespace BankAccountManager.Tests
                 () => new BankAccount(null!, mockHistory.Object));
         }
 
+        // Тестові дані: notification = коректний об’єкт Mock<INotification>, history = null. Очікується ArgumentNullException.
         [TestMethod]
         public void Constructor_NullHistory_ThrowsArgumentNullException()
         {
@@ -64,6 +66,7 @@ namespace BankAccountManager.Tests
 
         // ---------- Баланс ----------
 
+        // Тестові дані: початковий баланс = 0, сума поповнення = 1000. Перевіряється, що баланс стає 1000.
         [TestMethod]
         public void Deposit_IncreasesBalance()
         {
@@ -71,6 +74,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(1000, account.GetBalance());
         }
 
+        // Тестові дані: початковий баланс = 0; поповнення = 1000; зняття = 300. Перевіряється залишок 700.
         [TestMethod]
         public void Withdraw_DecreasesBalance()
         {
@@ -79,6 +83,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(700, account.GetBalance());
         }
 
+        // Тестові дані: початковий баланс = 0; поповнення = 500; спроба зняття = 1000. Очікується InvalidOperationException, баланс залишається 500.
         [TestMethod]
         public void Withdraw_TooMuch_ThrowsAndKeepsBalance()
         {
@@ -88,6 +93,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(500, account.GetBalance());
         }
 
+        // Тестові дані: суми поповнення = 0 та -10 за початкового балансу 0. Для обох значень очікується ArgumentException.
         [TestMethod]
         public void Deposit_NonPositiveAmount_ThrowsArgumentException()
         {
@@ -96,6 +102,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(0, account.GetBalance());
         }
 
+        // Тестові дані: початковий баланс після поповнення = 500; суми зняття = 0 та -10. Для обох значень очікується ArgumentException, баланс не змінюється.
         [TestMethod]
         public void Withdraw_NonPositiveAmount_ThrowsArgumentException()
         {
@@ -108,6 +115,7 @@ namespace BankAccountManager.Tests
 
         // ---------- PerformTransaction ----------
 
+        // Тестові дані: початковий баланс = 0; сума = 200; тип операції = "deposit". Перевіряється баланс 200.
         [TestMethod]
         public void PerformTransaction_Deposit_WorksCorrectly()
         {
@@ -115,6 +123,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(200, account.GetBalance());
         }
 
+        // Тестові дані: початковий баланс після поповнення = 500; сума зняття = 100; тип операції = "withdraw". Перевіряється баланс 400.
         [TestMethod]
         public void PerformTransaction_Withdraw_WorksCorrectly()
         {
@@ -123,6 +132,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(400, account.GetBalance());
         }
 
+        // Тестові дані: початковий баланс = 0; сума = 200; тип операції = "DEPOSIT" у верхньому регістрі. Перевіряється баланс 200.
         [TestMethod]
         public void PerformTransaction_TypeInDifferentCase_WorksCorrectly()
         {
@@ -130,6 +140,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(200, account.GetBalance());
         }
 
+        // Тестові дані: початковий баланс = 0; сума = 100; невідомий тип операції = "transfer". Очікується ArgumentException, баланс не змінюється.
         [TestMethod]
         public void PerformTransaction_UnknownType_ThrowsArgumentException()
         {
@@ -140,6 +151,7 @@ namespace BankAccountManager.Tests
 
         // ---------- Взаємодія із залежностями ----------
 
+        // Тестові дані: початковий баланс = 0; сума поповнення = 1000; залежність INotification замінена Mock. Перевіряється один виклик SendBalanceChangeNotification(1000).
         [TestMethod]
         public void Deposit_CallsBalanceChangeNotification()
         {
@@ -147,6 +159,7 @@ namespace BankAccountManager.Tests
             mockNotification.Verify(n => n.SendBalanceChangeNotification(1000), Times.Once);
         }
 
+        // Тестові дані: поповнення = 500; зняття = 200; INotification замінена Mock. Перевіряється один виклик сповіщення з текстом, що містить "Зняття".
         [TestMethod]
         public void Withdraw_CallsTransactionNotification()
         {
@@ -158,6 +171,7 @@ namespace BankAccountManager.Tests
                 Times.Once);
         }
 
+        // Тестові дані: початковий баланс = 0; сума поповнення = 300; ITransactionHistory замінена Mock. Перевіряється один виклик AddOperation з текстом, що містить "Поповнення".
         [TestMethod]
         public void Deposit_AddsOperationToHistory()
         {
@@ -168,6 +182,7 @@ namespace BankAccountManager.Tests
                 Times.Once);
         }
 
+        // Тестові дані: поповнення = 500; зняття = 200; ITransactionHistory замінена Mock. Перевіряється один виклик AddOperation з текстом, що містить "Зняття".
         [TestMethod]
         public void Withdraw_AddsOperationToHistory()
         {
@@ -179,6 +194,7 @@ namespace BankAccountManager.Tests
                 Times.Once);
         }
 
+        // Тестові дані: початковий баланс = 0; спроба зняття = 100 без попереднього поповнення. Очікується InvalidOperationException; Mock перевіряють відсутність запису історії та сповіщення про зміну балансу.
         [TestMethod]
         public void Withdraw_TooMuch_DoesNotWriteHistoryOrNotify()
         {
@@ -192,12 +208,14 @@ namespace BankAccountManager.Tests
 
         #region TransactionHistory (незалежний клас)
 
+        // Тестові дані: новий об’єкт TransactionHistory без доданих операцій. Очікується порожній список.
         [TestMethod]
         public void TransactionHistory_GetHistory_NewHistory_IsEmpty()
         {
             Assert.AreEqual(0, history.GetHistory().Count);
         }
 
+        // Тестові дані: один рядок операції = "Поповнення: 100 грн". Перевіряється кількість записів 1 та точний вміст запису.
         [TestMethod]
         public void TransactionHistory_AddOperation_AddsRecordToHistory()
         {
@@ -207,6 +225,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual("Поповнення: 100 грн", history.GetHistory()[0]);
         }
 
+        // Тестові дані: три послідовні записи = "Перша", "Друга", "Третя". Перевіряється збереження порядку додавання.
         [TestMethod]
         public void TransactionHistory_AddOperation_PreservesOrder()
         {
@@ -220,6 +239,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual("Третя", history.GetHistory()[2]);
         }
 
+        // Тестові дані: записи "Поповнення: 500 грн", "Зняття: 200 грн", "Поповнення: 300 грн"; пошуковий рядок = "Поповнення". Очікуються лише два відповідні записи.
         [TestMethod]
         public void TransactionHistory_SearchOperations_ReturnsOnlyMatchingRecords()
         {
@@ -234,6 +254,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual("Поповнення: 300 грн", result[1]);
         }
 
+        // Тестові дані: запис "Поповнення: 500 грн"; пошуковий рядок = "поповнення" у нижньому регістрі. Перевіряється пошук без урахування регістру.
         [TestMethod]
         public void TransactionHistory_SearchOperations_IsCaseInsensitive()
         {
@@ -244,6 +265,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(1, result.Count);
         }
 
+        // Тестові дані: запис "Поповнення: 500 грн"; пошуковий рядок = "Кредит". Очікується порожній результат.
         [TestMethod]
         public void TransactionHistory_SearchOperations_NoMatches_ReturnsEmptyList()
         {
@@ -254,6 +276,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(0, result.Count);
         }
 
+        // Тестові дані: порожня історія операцій; пошуковий рядок = "Поповнення". Очікується порожній результат.
         [TestMethod]
         public void TransactionHistory_SearchOperations_EmptyHistory_ReturnsEmptyList()
         {
@@ -262,6 +285,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(0, result.Count);
         }
 
+        // Тестові дані: записи "Поповнення: 500 грн" і "Зняття: 200 грн"; пошуковий рядок = string.Empty. Очікується повернення обох записів.
         [TestMethod]
         public void TransactionHistory_SearchOperations_EmptyString_ReturnsAllRecords()
         {
@@ -273,6 +297,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(2, result.Count);
         }
 
+        // Тестові дані: історія містить запис "Поповнення: 500 грн"; пошуковий параметр = null. Очікується ArgumentNullException.
         [TestMethod]
         public void TransactionHistory_SearchOperations_Null_ThrowsArgumentNullException()
         {
@@ -286,12 +311,14 @@ namespace BankAccountManager.Tests
 
         #region CreditAccount (незалежний клас)
 
+        // Тестові дані: новий об’єкт CreditAccount без оформлених кредитів. Очікується кредитний баланс 0.
         [TestMethod]
         public void CreditAccount_GetCreditBalance_NewAccount_IsZero()
         {
             Assert.AreEqual(0, credit.GetCreditBalance());
         }
 
+        // Тестові дані: початковий кредитний баланс = 0; сума кредиту = 5000. Перевіряється баланс 5000.
         [TestMethod]
         public void CreditAccount_ApplyForCredit_IncreasesCreditBalance()
         {
@@ -300,6 +327,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(5000, credit.GetCreditBalance());
         }
 
+        // Тестові дані: дві суми кредиту = 5000 та 2000. Перевіряється сумарний борг 7000.
         [TestMethod]
         public void CreditAccount_ApplyForCredit_TwiceAccumulatesDebt()
         {
@@ -309,6 +337,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(7000, credit.GetCreditBalance());
         }
 
+        // Тестові дані: оформлений кредит = 5000; сума погашення = 2000. Перевіряється залишок боргу 3000.
         [TestMethod]
         public void CreditAccount_RepayCredit_DecreasesCreditBalance()
         {
@@ -318,6 +347,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(3000, credit.GetCreditBalance());
         }
 
+        // Тестові дані: оформлений кредит = 5000; сума погашення = 5000. Перевіряється нульовий залишок боргу.
         [TestMethod]
         public void CreditAccount_RepayCredit_FullAmount_ResetsBalanceToZero()
         {
@@ -327,18 +357,21 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(0, credit.GetCreditBalance());
         }
 
+        // Тестові дані: сума оформлення кредиту = 0. Очікується ArgumentException.
         [TestMethod]
         public void CreditAccount_ApplyForCredit_ZeroAmount_ThrowsArgumentException()
         {
             Assert.ThrowsException<ArgumentException>(() => credit.ApplyForCredit(0));
         }
 
+        // Тестові дані: сума оформлення кредиту = -100. Очікується ArgumentException.
         [TestMethod]
         public void CreditAccount_ApplyForCredit_NegativeAmount_ThrowsArgumentException()
         {
             Assert.ThrowsException<ArgumentException>(() => credit.ApplyForCredit(-100));
         }
 
+        // Тестові дані: оформлений кредит = 1000; сума погашення = 0. Очікується ArgumentException.
         [TestMethod]
         public void CreditAccount_RepayCredit_ZeroAmount_ThrowsArgumentException()
         {
@@ -347,6 +380,7 @@ namespace BankAccountManager.Tests
             Assert.ThrowsException<ArgumentException>(() => credit.RepayCredit(0));
         }
 
+        // Тестові дані: оформлений кредит = 1000; сума погашення = -50. Очікується ArgumentException.
         [TestMethod]
         public void CreditAccount_RepayCredit_NegativeAmount_ThrowsArgumentException()
         {
@@ -355,6 +389,7 @@ namespace BankAccountManager.Tests
             Assert.ThrowsException<ArgumentException>(() => credit.RepayCredit(-50));
         }
 
+        // Тестові дані: оформлений кредит = 1000; спроба погашення = 1500. Очікується InvalidOperationException, борг залишається 1000.
         [TestMethod]
         public void CreditAccount_RepayCredit_MoreThanDebt_ThrowsAndKeepsBalance()
         {
@@ -364,6 +399,7 @@ namespace BankAccountManager.Tests
             Assert.AreEqual(1000, credit.GetCreditBalance());
         }
 
+        // Тестові дані: кредитний баланс = 0; спроба погашення = 100. Очікується InvalidOperationException.
         [TestMethod]
         public void CreditAccount_RepayCredit_WithoutCredit_ThrowsInvalidOperationException()
         {
@@ -374,6 +410,7 @@ namespace BankAccountManager.Tests
 
         #region NotificationService (незалежний клас)
 
+        // Тестові дані: текст операції = "Поповнення: 100 грн". Перевіряється формування відповідного повідомлення в Console.Out.
         [TestMethod]
         public void NotificationService_SendTransactionNotification_WritesTransactionText()
         {
@@ -382,6 +419,7 @@ namespace BankAccountManager.Tests
             StringAssert.Contains(output.ToString(), "Сповіщення про транзакцію: Поповнення: 100 грн");
         }
 
+        // Тестові дані: новий баланс = 1500. Перевіряється виведення суми з позначенням валюти "грн".
         [TestMethod]
         public void NotificationService_SendBalanceChangeNotification_WritesNewBalanceWithCurrency()
         {
@@ -390,6 +428,7 @@ namespace BankAccountManager.Tests
             StringAssert.Contains(output.ToString(), "Новий баланс рахунку: 1500 грн");
         }
 
+        // Тестові дані: порожній текст повідомлення = string.Empty. Перевіряється, що метод не генерує виняток і виводить заголовок сповіщення.
         [TestMethod]
         public void NotificationService_SendTransactionNotification_EmptyMessage_DoesNotThrow()
         {
