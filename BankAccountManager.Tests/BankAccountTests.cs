@@ -1,4 +1,4 @@
-﻿using BankAccountManager.Core;
+using BankAccountManager.Core;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 
